@@ -160,7 +160,6 @@ impl AttachmentService {
             // The server rejects the write if the item has moved on since we
             // read it, rather than silently attaching to a stale revision.
             last_known_revision_date: cipher.revision_date,
-            as_admin: false,
         })
     }
 
@@ -244,7 +243,7 @@ impl AttachmentService {
             .sdk
             .vault()
             .ciphers()
-            .get(item_id)
+            .get(cipher_id)
             .await
             .map_err(|_| VaultError::ItemNotFound)?;
 

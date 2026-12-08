@@ -228,7 +228,6 @@ mod tests {
             organization_id: None,
             folder_id: None,
             collection_ids: vec![],
-            key: None,
             name: name.to_string(),
             subtitle: subtitle.to_string(),
             r#type: CipherListViewType::Login(LoginListView {
@@ -260,6 +259,7 @@ mod tests {
             archived_date: None,
             copyable_fields: vec![],
             local_data: None,
+            partial: false,
         }
     }
 

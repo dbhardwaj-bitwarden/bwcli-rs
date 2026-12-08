@@ -192,6 +192,7 @@ impl CipherInput {
             deleted_date: None,
             revision_date: now,
             archived_date: None,
+            partial: false,
         }
     }
 }

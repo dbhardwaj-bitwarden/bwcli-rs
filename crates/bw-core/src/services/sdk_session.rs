@@ -93,9 +93,8 @@ async fn read_login_method(client: &Client) -> Option<UserLoginMethod> {
     client
         .platform()
         .state()
-        .setting(USER_LOGIN_METHOD)
-        .ok()?
-        .get()
+        .value::<USER_LOGIN_METHOD>()
+        .try_get()
         .await
         .ok()
         .flatten()
@@ -108,9 +107,8 @@ async fn write_login_method(client: &Client, login_method: UserLoginMethod) -> R
     client
         .platform()
         .state()
-        .setting(USER_LOGIN_METHOD)
-        .context("no user_login_method setting")?
-        .update(login_method)
+        .value::<USER_LOGIN_METHOD>()
+        .set(login_method)
         .await
         .context("could not persist the login method")
 }
@@ -132,23 +130,20 @@ pub async fn persist_account_state(
     let id = UserId::from_str(user_id)
         .map_err(|_| anyhow::anyhow!("'{user_id}' is not a valid user id"))?;
     state
-        .setting(USER_ID)
-        .context("no user_id setting")?
-        .update(id)
+        .value::<USER_ID>()
+        .set(id)
         .await
         .context("could not persist the user id")?;
 
     state
-        .setting(USER_EMAIL)
-        .context("no user_email setting")?
-        .update(email.to_string())
+        .value::<USER_EMAIL>()
+        .set(email.to_string())
         .await
         .context("could not persist the user email")?;
 
     state
-        .setting(BASE_URLS)
-        .context("no base_urls setting")?
-        .update(BaseUrls {
+        .value::<BASE_URLS>()
+        .set(BaseUrls {
             identity_url: identity_url.to_string(),
             api_url: api_url.to_string(),
         })
@@ -156,9 +151,8 @@ pub async fn persist_account_state(
         .context("could not persist the server URLs")?;
 
     state
-        .setting(ACCOUNT_CRYPTO_STATE)
-        .context("no account_crypto_state setting")?
-        .update(WrappedAccountCryptographicState::V1 { private_key })
+        .value::<ACCOUNT_CRYPTO_STATE>()
+        .set(WrappedAccountCryptographicState::V1 { private_key })
         .await
         .context("could not persist the account cryptographic state")?;
 
@@ -193,9 +187,8 @@ pub async fn persist_tokens(
     client
         .platform()
         .state()
-        .setting(AUTHENTICATION_TOKENS)
-        .context("no authentication_tokens setting")?
-        .update(AuthenticationTokens {
+        .value::<AUTHENTICATION_TOKENS>()
+        .set(AuthenticationTokens {
             access_token: access_token.to_string(),
             refresh_token: refresh_token.map(str::to_string),
             expires_on: Utc::now().timestamp() + expires_in as i64,
@@ -212,11 +205,9 @@ pub async fn persist_tokens(
 /// Deliberately does not check expiry: the token handler renews an expired
 /// access token transparently, so an expired one is still "logged in".
 pub async fn is_authenticated(client: &Client) -> bool {
-    let Ok(setting) = client.platform().state().setting(AUTHENTICATION_TOKENS) else {
-        return false;
-    };
+    let tokens = client.platform().state().value::<AUTHENTICATION_TOKENS>();
 
-    matches!(setting.get().await, Ok(Some(_)))
+    matches!(tokens.try_get().await, Ok(Some(_)))
 }
 
 /// Forget the persisted tokens and login method, i.e. `bw logout`.
@@ -228,16 +219,14 @@ pub async fn clear_tokens(client: &Client) -> Result<()> {
     let state = client.platform().state();
 
     state
-        .setting(AUTHENTICATION_TOKENS)
-        .context("no authentication_tokens setting")?
-        .delete()
+        .value::<AUTHENTICATION_TOKENS>()
+        .remove()
         .await
         .context("could not clear the authentication tokens")?;
 
     state
-        .setting(USER_LOGIN_METHOD)
-        .context("no user_login_method setting")?
-        .delete()
+        .value::<USER_LOGIN_METHOD>()
+        .remove()
         .await
         .context("could not clear the login method")?;
 
@@ -279,9 +268,8 @@ pub async fn unlock_with_session(client: &Client, session: &str) -> Result<()> {
     let user_id = client
         .platform()
         .state()
-        .setting(USER_ID)
-        .context("no user_id setting")?
-        .get()
+        .value::<USER_ID>()
+        .try_get()
         .await
         .context("could not read the stored user id")?
         .ok_or_else(|| anyhow::anyhow!("no user id in state; run 'bw login' again"))?;

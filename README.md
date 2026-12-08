@@ -6,7 +6,7 @@ This is the Rust implementation of the Bitwarden CLI, providing improved perform
 
 ## Prerequisites
 
-- Rust 1.85.0 or later (Edition 2024)
+- Rust 1.89.0 or later (Edition 2024)
 - Bitwarden SDK (cloned at `../sdk-internal/`)
 
 ## Building

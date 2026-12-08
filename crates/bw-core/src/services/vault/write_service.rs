@@ -296,7 +296,7 @@ impl WriteService {
         let ciphers = self.sdk.vault().ciphers();
 
         let cipher_view = ciphers
-            .get(&cipher_id.to_string())
+            .get(cipher_id)
             .await
             .map_err(|_| VaultError::ItemNotFound)?;
 
@@ -493,6 +493,8 @@ fn cipher_from_response(
         permissions,
         collection_ids: collection_ids
             .map(|ids| ids.into_iter().map(Into::into).collect()),
+        // `CipherResponseModel` does not carry shared folder ids either.
+        shared_folder_ids: None,
     };
 
     Cipher::try_from(details).map_err(|e| {

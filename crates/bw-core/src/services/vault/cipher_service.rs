@@ -41,7 +41,7 @@ impl CipherService {
         self.sdk_client
             .vault()
             .ciphers()
-            .decrypt_list(ciphers)
+            .decrypt_list(ciphers.into())
             .await
             .map_err(|e| VaultError::DecryptionError(e.to_string()))
     }

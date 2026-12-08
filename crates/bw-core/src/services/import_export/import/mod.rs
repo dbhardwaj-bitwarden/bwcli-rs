@@ -140,6 +140,7 @@ impl ImportItem {
                 username: l.username.clone(),
                 password: l.password.clone(),
                 password_revision_date: None,
+                http_authentication_enabled: None,
                 uris: Some(
                     l.uris
                         .iter()
@@ -206,6 +207,7 @@ impl ImportItem {
             deleted_date: None,
             revision_date: now,
             archived_date: None,
+            partial: false,
         }
     }
 }

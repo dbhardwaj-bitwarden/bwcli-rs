@@ -541,6 +541,7 @@ fn merge_cipher_views(existing: CipherView, updates: CipherView) -> CipherView {
         creation_date: existing.creation_date,
         deleted_date: existing.deleted_date,
         archived_date: existing.archived_date,
+        partial: existing.partial,
 
         // Type-specific data - take updates if provided
         login: updates.login.or(existing.login),
@@ -597,7 +598,7 @@ pub async fn execute_list(
             };
 
             match vault_service.list_items(&filters, session).await {
-                Ok(items) => Ok(CommandOutput::success(items)),
+                Ok(items) => Ok(CommandOutput::success_vault(items)),
                 Err(e) => Err(anyhow::Error::msg(e.to_string())),
             }
         }
@@ -623,7 +624,7 @@ pub async fn execute_list(
                 )
                 .await
             {
-                Ok(collections) => Ok(CommandOutput::success(collections)),
+                Ok(collections) => Ok(CommandOutput::success_vault(collections)),
                 Err(e) => Err(anyhow::Error::msg(e.to_string())),
             }
         }
@@ -652,7 +653,7 @@ pub async fn execute_get(
         GetCommands::Item(item_cmd) => {
             let session = require(unlocked)?.session();
             match vault_service.get_item(&item_cmd.id, session).await {
-                Ok(item) => Ok(CommandOutput::success(item)),
+                Ok(item) => Ok(CommandOutput::success_vault(item)),
                 Err(e) => Err(anyhow::Error::msg(e.to_string())),
             }
         }
@@ -790,7 +791,7 @@ pub async fn execute_create(
                     let vault_service = create_vault_service(ctx);
                     let id_str = created.id.map(|id| id.to_string()).unwrap_or_default();
                     match vault_service.get_item(&id_str, session).await {
-                        Ok(decrypted) => Ok(CommandOutput::success(decrypted)),
+                        Ok(decrypted) => Ok(CommandOutput::success_vault(decrypted)),
                         Err(e) => Err(anyhow::Error::msg(e.to_string())),
                     }
                 }
@@ -845,7 +846,7 @@ pub async fn execute_create(
                 .create(&attachment_cmd.itemid, &path)
                 .await
             {
-                Ok(item) => Ok(CommandOutput::success(item)),
+                Ok(item) => Ok(CommandOutput::success_vault(item)),
                 Err(e) => Err(anyhow::Error::msg(e.to_string())),
             }
         }
@@ -901,7 +902,7 @@ pub async fn execute_edit(
                     // 5. Return decrypted view - updated.id is Option<CipherId>
                     let id_str = updated.id.map(|id| id.to_string()).unwrap_or_default();
                     match vault_service.get_item(&id_str, session).await {
-                        Ok(decrypted) => Ok(CommandOutput::success(decrypted)),
+                        Ok(decrypted) => Ok(CommandOutput::success_vault(decrypted)),
                         Err(e) => Err(anyhow::Error::msg(e.to_string())),
                     }
                 }
@@ -1034,7 +1035,7 @@ pub async fn execute_restore(
             let vault_service = create_vault_service(ctx);
             let id_str = restored.id.map(|id| id.to_string()).unwrap_or_default();
             match vault_service.get_item(&id_str, session).await {
-                Ok(decrypted) => Ok(CommandOutput::success(decrypted)),
+                Ok(decrypted) => Ok(CommandOutput::success_vault(decrypted)),
                 Err(e) => Err(anyhow::Error::msg(e.to_string())),
             }
         }
@@ -1062,7 +1063,7 @@ pub async fn execute_move(
         .share_cipher(&cmd.id, &cmd.organization_id, collection_ids)
         .await
     {
-        Ok(shared) => Ok(CommandOutput::success(shared)),
+        Ok(shared) => Ok(CommandOutput::success_vault(shared)),
         Err(VaultError::ItemNotFound) => {
             Err(anyhow::Error::msg(format!("Item not found: {}", cmd.id)))
         }
@@ -1187,7 +1188,7 @@ pub async fn execute_move_to_folder(
             // The bulk move endpoint returns no body, so read the item back.
             let vault_service = create_vault_service(ctx);
             match vault_service.get_item(&cmd.item_id, session).await {
-                Ok(decrypted) => Ok(CommandOutput::success(decrypted)),
+                Ok(decrypted) => Ok(CommandOutput::success_vault(decrypted)),
                 Err(e) => Err(anyhow::Error::msg(e.to_string())),
             }
         }

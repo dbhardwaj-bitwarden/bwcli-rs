@@ -2,6 +2,7 @@ use serde::Serialize;
 use serde_json::Value;
 
 mod formatter;
+mod sdk_json;
 pub use formatter::{print_error, print_output};
 
 /// What a command produced.
@@ -73,6 +74,12 @@ impl CommandOutput {
             Ok(value) => CommandOutput::Object(value),
             Err(_) => CommandOutput::Object(Value::Null),
         }
+    }
+
+    /// An SDK vault view (item, item list, collections), printed in the shape
+    /// SDK 3.0 gave it. See [`sdk_json`].
+    pub fn success_vault(data: impl Serialize) -> Self {
+        CommandOutput::Object(sdk_json::vault_json(data).unwrap_or(Value::Null))
     }
 
     /// A human-readable message with no machine payload.

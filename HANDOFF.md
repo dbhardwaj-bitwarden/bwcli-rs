@@ -30,7 +30,7 @@ git ls-files | grep -iE "sqlite|data\.json|bw-data|bwsession"   # must print not
 | Repo | Path | Pin | Why |
 |---|---|---|---|
 | `bwcli-rs` | sibling of `sdk-internal` | branch `master` | this project |
-| `sdk-internal` | sibling of `bwcli-rs` | commit **`26112cf3`** | **path dependency** — the build fails without it |
+| `sdk-internal` | sibling of `bwcli-rs` | commit **`6ee7c4d`** | **path dependency** — the build fails without it |
 | `Bitwarden/clients` | `~/Source/repos/Bitwarden/clients` | `cce8a34`, CLI `v2026.8.0` | source of truth for TypeScript-CLI parity |
 
 `Cargo.toml` uses **relative path dependencies** — `path = "../sdk-internal/crates/..."`
@@ -55,12 +55,12 @@ git clone https://github.com/dasien/bwcli-rs.git
 git clone https://github.com/bitwarden/sdk-internal.git
 git clone https://github.com/bitwarden/clients.git Bitwarden/clients
 
-cd ../sdk-internal && git checkout 26112cf3           # detached HEAD, deliberately
+cd ../sdk-internal && git checkout 6ee7c4d            # detached HEAD, deliberately
 ```
 
 ### The SDK pin is not optional
 
-`sdk-internal` is checked out at **commit `26112cf3`, detached HEAD** — not
+`sdk-internal` is checked out at **commit `6ee7c4d`, detached HEAD** — not
 `main`, and deliberately *not* a tag.
 
 **Do not use the `rust-v3.0.0` tag.** It is not where it looks: locally it
@@ -68,13 +68,13 @@ resolves to `7fd530e4` (May 2026), which predates `bitwarden-unlock` entirely, s
 dependency resolution fails before anything compiles. The commit SHA is the
 trustworthy pin; the tag is not.
 
-`Cargo.toml` pins `version = "=3.0.0"` on every crate, so an `sdk-internal` whose
-crates have moved past 3.0.0 fails at dependency resolution rather than compiling
+`Cargo.toml` pins `version = "=4.0.0"` on every crate, so an `sdk-internal` whose
+crates have moved past 4.0.0 fails at dependency resolution rather than compiling
 against something unexpected. That is intended: the 2.0->3.0 upgrade broke on an
 exhaustive struct literal, and the pin makes such a break loud.
 
 If you want to move the SDK forward, do it as its own commit that also updates the
-`=3.0.0` pins, so a bisect can tell an SDK bump from a CLI change.
+`=4.0.0` pins, so a bisect can tell an SDK bump from a CLI change.
 
 ### The clients checkout is for reading, not building
 
@@ -135,7 +135,7 @@ xcode-select --install     # no-op if already present
 
 ### Versions
 
-- Rust **1.92.0** on the verified machine; `rust-version = "1.88.0"` is the floor.
+- Rust **1.100.0** on the verified machine; `rust-version = "1.89.0"` is the floor.
 - Edition 2024. There is no `rust-toolchain.toml`, so `rustup default stable` is
   enough — nothing here needs nightly.
 - No system dependencies beyond what `rustls`/`reqwest` need. **No OpenSSL**, which

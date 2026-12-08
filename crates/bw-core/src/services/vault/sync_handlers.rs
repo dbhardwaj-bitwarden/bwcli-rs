@@ -94,7 +94,7 @@ impl SyncHandler for CipherSyncHandler {
 /// Persists collections to `data.json`.
 ///
 /// `Collection` is not among the SDK's registered repository items (`Cipher`,
-/// `Folder`, `SettingItem`, `OrganizationSharedKey`, `Send`), so there is no
+/// `Folder`, `PersistedValueItem`, `OrganizationSharedKey`, `Send`), so there is no
 /// SDK-managed store to write to. The TypeScript CLI's key is used so the two
 /// CLIs can share a profile.
 pub struct CollectionSyncHandler {

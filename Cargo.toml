@@ -10,7 +10,7 @@ version = "0.1.0"
 edition = "2024"
 authors = ["Bitwarden Inc."]
 license = "GPL-3.0"
-rust-version = "1.88.0"
+rust-version = "1.89.0"
 
 [workspace.dependencies]
 # CLI Framework
@@ -28,22 +28,22 @@ anyhow = "1.0"
 thiserror = "1.0"
 
 # Bitwarden SDK (path dependencies from ../sdk-internal/)
-bitwarden-core = { path = "../sdk-internal/crates/bitwarden-core", version = "=3.0.0" }
-bitwarden-crypto = { path = "../sdk-internal/crates/bitwarden-crypto", version = "=3.0.0" }
-bitwarden-auth = { path = "../sdk-internal/crates/bitwarden-auth", version = "=3.0.0" }
-bitwarden-vault = { path = "../sdk-internal/crates/bitwarden-vault", version = "=3.0.0" }
-bitwarden-collections = { path = "../sdk-internal/crates/bitwarden-collections", version = "=3.0.0" }
-bitwarden-api-api = { path = "../sdk-internal/crates/bitwarden-api-api", version = "=3.0.0" }
-bitwarden-api-base = { path = "../sdk-internal/crates/bitwarden-api-base", version = "=3.0.0" }
-bitwarden-generators = { path = "../sdk-internal/crates/bitwarden-generators", version = "=3.0.0" }
-bitwarden-exporters = { path = "../sdk-internal/crates/bitwarden-exporters", version = "=3.0.0" }
-bitwarden-send = { path = "../sdk-internal/crates/bitwarden-send", version = "=3.0.0" }
-bitwarden-state = { path = "../sdk-internal/crates/bitwarden-state", version = "=3.0.0" }
-bitwarden-sync = { path = "../sdk-internal/crates/bitwarden-sync", version = "=3.0.0" }
-bitwarden-pm = { path = "../sdk-internal/crates/bitwarden-pm", version = "=3.0.0", features = ["cli"] }
-bitwarden-unlock = { path = "../sdk-internal/crates/bitwarden-unlock", version = "=3.0.0", features = ["cli"] }
-bitwarden-encoding = { path = "../sdk-internal/crates/bitwarden-encoding", version = "=3.0.0" }
-bitwarden-error = { path = "../sdk-internal/crates/bitwarden-error", version = "=3.0.0" }
+bitwarden-core = { path = "../sdk-internal/crates/bitwarden-core", version = "=4.0.0" }
+bitwarden-crypto = { path = "../sdk-internal/crates/bitwarden-crypto", version = "=4.0.0" }
+bitwarden-auth = { path = "../sdk-internal/crates/bitwarden-auth", version = "=4.0.0" }
+bitwarden-vault = { path = "../sdk-internal/crates/bitwarden-vault", version = "=4.0.0" }
+bitwarden-collections = { path = "../sdk-internal/crates/bitwarden-collections", version = "=4.0.0" }
+bitwarden-api-api = { path = "../sdk-internal/crates/bitwarden-api-api", version = "=4.0.0" }
+bitwarden-api-base = { path = "../sdk-internal/crates/bitwarden-api-base", version = "=4.0.0" }
+bitwarden-generators = { path = "../sdk-internal/crates/bitwarden-generators", version = "=4.0.0" }
+bitwarden-exporters = { path = "../sdk-internal/crates/bitwarden-exporters", version = "=4.0.0" }
+bitwarden-send = { path = "../sdk-internal/crates/bitwarden-send", version = "=4.0.0" }
+bitwarden-state = { path = "../sdk-internal/crates/bitwarden-state", version = "=4.0.0" }
+bitwarden-sync = { path = "../sdk-internal/crates/bitwarden-sync", version = "=4.0.0" }
+bitwarden-pm = { path = "../sdk-internal/crates/bitwarden-pm", version = "=4.0.0", features = ["cli"] }
+bitwarden-unlock = { path = "../sdk-internal/crates/bitwarden-unlock", version = "=4.0.0", features = ["cli"] }
+bitwarden-encoding = { path = "../sdk-internal/crates/bitwarden-encoding", version = "=4.0.0" }
+bitwarden-error = { path = "../sdk-internal/crates/bitwarden-error", version = "=4.0.0" }
 
 # HTTP Client
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json"] }
