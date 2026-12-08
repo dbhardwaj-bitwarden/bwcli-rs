@@ -541,6 +541,7 @@ fn merge_cipher_views(existing: CipherView, updates: CipherView) -> CipherView {
         creation_date: existing.creation_date,
         deleted_date: existing.deleted_date,
         archived_date: existing.archived_date,
+        partial: existing.partial,
 
         // Type-specific data - take updates if provided
         login: updates.login.or(existing.login),

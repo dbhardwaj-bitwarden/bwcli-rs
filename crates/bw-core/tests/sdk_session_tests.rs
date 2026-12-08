@@ -88,6 +88,7 @@ fn cipher_view(name: &str) -> bitwarden_vault::CipherView {
             username: None,
             password: None,
             password_revision_date: None,
+            http_authentication_enabled: None,
             uris: None,
             totp: None,
             autofill_on_page_load: None,
@@ -115,6 +116,7 @@ fn cipher_view(name: &str) -> bitwarden_vault::CipherView {
         deleted_date: None,
         revision_date: Utc::now(),
         archived_date: None,
+        partial: false,
     }
 }
 
@@ -275,9 +277,8 @@ async fn initializing_crypto_leaves_a_usable_login_method() {
     let method = client
         .platform()
         .state()
-        .setting(bitwarden_core::client::persisted_state::USER_LOGIN_METHOD)
-        .unwrap()
-        .get()
+        .value::<bitwarden_core::client::persisted_state::USER_LOGIN_METHOD>()
+        .try_get()
         .await
         .unwrap()
         .expect("a login method should be stored");
@@ -320,9 +321,8 @@ async fn initializing_crypto_preserves_an_api_key_login_method() {
     let method = client
         .platform()
         .state()
-        .setting(bitwarden_core::client::persisted_state::USER_LOGIN_METHOD)
-        .unwrap()
-        .get()
+        .value::<bitwarden_core::client::persisted_state::USER_LOGIN_METHOD>()
+        .try_get()
         .await
         .unwrap()
         .unwrap();

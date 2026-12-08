@@ -8,7 +8,7 @@ use bitwarden_auth::token_management::PasswordManagerTokenHandler;
 use bitwarden_core::client::persisted_state::{BASE_URLS, BaseUrls, OrganizationSharedKey};
 use bitwarden_core::key_management::LocalUserDataKeyState;
 use bitwarden_send::Send as SendItem;
-use bitwarden_state::SettingItem;
+use bitwarden_state::PersistedValueItem;
 use bitwarden_state::repository::{RepositoryItem, RepositoryMigrationStep, RepositoryMigrations};
 use bitwarden_vault::{Cipher, Folder};
 use bitwarden_state::registry::StateRegistry;
@@ -57,7 +57,7 @@ pub fn create_sdk_client(api_url: Option<String>, identity_url: Option<String>) 
 /// Open the SDK's state database.
 ///
 /// State lives in `{appdata}/user.sqlite`, one table per registered repository
-/// (`Cipher`, `Folder`, `Send`, `SettingItem`, `OrganizationSharedKey`). This is
+/// (`Cipher`, `Folder`, `Send`, `PersistedValue`, `OrganizationSharedKey`). This is
 /// the store the SDK's own clients read and write, so registering it is what
 /// lets us hand vault CRUD, sync and unlock over to the SDK instead of
 /// maintaining parallel implementations.
@@ -86,7 +86,7 @@ pub async fn open_state(appdata_dir: PathBuf) -> Result<StateRegistry> {
 /// invocation — and, more importantly, so token renewal targets the server the
 /// refresh token actually came from.
 pub async fn stored_base_urls(registry: &StateRegistry) -> Option<BaseUrls> {
-    registry.setting(BASE_URLS).ok()?.get().await.ok().flatten()
+    registry.value::<BASE_URLS>().try_get().await.ok().flatten()
 }
 
 /// Create the SDK client over an already-open state database.
@@ -126,7 +126,7 @@ fn state_migrations() -> RepositoryMigrations {
     RepositoryMigrations::new(vec![
         Add(Cipher::data()),
         Add(Folder::data()),
-        Add(SettingItem::data()),
+        Add(PersistedValueItem::data()),
         Add(OrganizationSharedKey::data()),
         Add(SendItem::data()),
         Add(LocalUserDataKeyState::data()),

@@ -48,6 +48,7 @@ fn create_test_cipher_view() -> CipherView {
             username: Some("user@example.com".to_string()),
             password: Some("secure_password".to_string()),
             password_revision_date: None,
+            http_authentication_enabled: None,
             uris: None,
             totp: None,
             autofill_on_page_load: None,
@@ -75,6 +76,7 @@ fn create_test_cipher_view() -> CipherView {
         deleted_date: None,
         revision_date: now,
         archived_date: None,
+        partial: false,
     }
 }
 

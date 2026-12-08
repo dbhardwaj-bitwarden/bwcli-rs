@@ -94,15 +94,31 @@ async fn carries_a_full_login_over() {
 
     let state = client.platform().state();
     assert_eq!(
-        state.setting(USER_ID).unwrap().get().await.unwrap().unwrap().to_string(),
+        state
+            .value::<USER_ID>()
+            .try_get()
+            .await
+            .unwrap()
+            .unwrap()
+            .to_string(),
         USER
     );
     assert_eq!(
-        state.setting(USER_EMAIL).unwrap().get().await.unwrap().unwrap(),
+        state
+            .value::<USER_EMAIL>()
+            .try_get()
+            .await
+            .unwrap()
+            .unwrap(),
         EMAIL
     );
     assert!(
-        state.setting(ACCOUNT_CRYPTO_STATE).unwrap().get().await.unwrap().is_some(),
+        state
+            .value::<ACCOUNT_CRYPTO_STATE>()
+            .try_get()
+            .await
+            .unwrap()
+            .is_some(),
         "the account private key must come over, or unlock cannot work"
     );
     assert!(sdk_session::is_authenticated(&client).await);
@@ -122,9 +138,8 @@ async fn the_carried_over_token_is_treated_as_expired() {
     let tokens = client
         .platform()
         .state()
-        .setting(AUTHENTICATION_TOKENS)
-        .unwrap()
-        .get()
+        .value::<AUTHENTICATION_TOKENS>()
+        .try_get()
         .await
         .unwrap()
         .unwrap();
@@ -149,9 +164,8 @@ async fn writes_a_login_method_renewal_can_use() {
     let method = client
         .platform()
         .state()
-        .setting(USER_LOGIN_METHOD)
-        .unwrap()
-        .get()
+        .value::<USER_LOGIN_METHOD>()
+        .try_get()
         .await
         .unwrap()
         .unwrap();
@@ -215,9 +229,8 @@ async fn recovers_the_sole_token_holder_with_no_active_account() {
         client
             .platform()
             .state()
-            .setting(USER_ID)
-            .unwrap()
-            .get()
+            .value::<USER_ID>()
+            .try_get()
             .await
             .unwrap()
             .unwrap()
@@ -281,9 +294,8 @@ async fn is_idempotent() {
     let tokens = client
         .platform()
         .state()
-        .setting(AUTHENTICATION_TOKENS)
-        .unwrap()
-        .get()
+        .value::<AUTHENTICATION_TOKENS>()
+        .try_get()
         .await
         .unwrap()
         .unwrap();
@@ -332,9 +344,8 @@ async fn carries_self_hosted_urls_over() {
     let urls = client
         .platform()
         .state()
-        .setting(bitwarden_core::client::persisted_state::BASE_URLS)
-        .unwrap()
-        .get()
+        .value::<bitwarden_core::client::persisted_state::BASE_URLS>()
+        .try_get()
         .await
         .unwrap()
         .unwrap();
@@ -364,9 +375,8 @@ async fn an_already_known_user_id_breaks_the_tie() {
         client
             .platform()
             .state()
-            .setting(USER_ID)
-            .unwrap()
-            .update(USER.parse().unwrap())
+            .value::<USER_ID>()
+            .set(USER.parse().unwrap())
             .await
             .unwrap();
     }
@@ -378,9 +388,8 @@ async fn an_already_known_user_id_breaks_the_tie() {
     let tokens = client
         .platform()
         .state()
-        .setting(AUTHENTICATION_TOKENS)
-        .unwrap()
-        .get()
+        .value::<AUTHENTICATION_TOKENS>()
+        .try_get()
         .await
         .unwrap()
         .unwrap();
@@ -414,9 +423,8 @@ async fn the_known_user_id_wins_over_a_conflicting_active_account() {
         client
             .platform()
             .state()
-            .setting(USER_ID)
-            .unwrap()
-            .update(USER.parse().unwrap())
+            .value::<USER_ID>()
+            .set(USER.parse().unwrap())
             .await
             .unwrap();
     }
@@ -427,9 +435,8 @@ async fn the_known_user_id_wins_over_a_conflicting_active_account() {
     let tokens = client
         .platform()
         .state()
-        .setting(AUTHENTICATION_TOKENS)
-        .unwrap()
-        .get()
+        .value::<AUTHENTICATION_TOKENS>()
+        .try_get()
         .await
         .unwrap()
         .unwrap();
@@ -459,9 +466,8 @@ async fn a_known_user_with_no_token_does_not_fall_back() {
         client
             .platform()
             .state()
-            .setting(USER_ID)
-            .unwrap()
-            .update(USER.parse().unwrap())
+            .value::<USER_ID>()
+            .set(USER.parse().unwrap())
             .await
             .unwrap();
     }
@@ -542,9 +548,8 @@ async fn takes_the_email_from_sdk_state_when_data_json_has_none() {
         client
             .platform()
             .state()
-            .setting(USER_EMAIL)
-            .unwrap()
-            .update("from-sdk@example.com".to_string())
+            .value::<USER_EMAIL>()
+            .set("from-sdk@example.com".to_string())
             .await
             .unwrap();
     }

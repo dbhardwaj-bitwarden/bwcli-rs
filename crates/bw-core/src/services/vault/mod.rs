@@ -8,7 +8,7 @@ use crate::models::vault::{
 };
 use crate::services::storage::{AccountManager, JsonFileStorage, Storage, StorageKey};
 use bitwarden_core::Client;
-use bitwarden_vault::VaultClientExt;
+use bitwarden_vault::{CipherId, VaultClientExt};
 use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::Mutex;
@@ -202,7 +202,9 @@ impl VaultService {
         let ciphers = self.sdk.vault().ciphers();
 
         // Fast path: a real id needs no search.
-        if let Ok(view) = ciphers.get(id_or_search).await {
+        if let Ok(id) = id_or_search.parse::<CipherId>()
+            && let Ok(view) = ciphers.get(id).await
+        {
             return Ok(view);
         }
 
@@ -225,7 +227,7 @@ impl VaultService {
             1 => {
                 let (id, _) = matches.remove(0);
                 ciphers
-                    .get(&id.to_string())
+                    .get(id)
                     .await
                     .map_err(|_| VaultError::ItemNotFound)
             }

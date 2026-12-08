@@ -155,9 +155,8 @@ async fn renews_an_expired_token_and_persists_the_result() {
         .await
         .platform()
         .state()
-        .setting(AUTHENTICATION_TOKENS)
-        .unwrap()
-        .get()
+        .value::<AUTHENTICATION_TOKENS>()
+        .try_get()
         .await
         .unwrap()
         .expect("tokens should still be stored");
@@ -243,9 +242,8 @@ async fn clearing_tokens_removes_the_login_method_too() {
         client
             .platform()
             .state()
-            .setting(USER_LOGIN_METHOD)
-            .unwrap()
-            .get()
+            .value::<USER_LOGIN_METHOD>()
+            .try_get()
             .await
             .unwrap()
             .is_none(),

@@ -508,9 +508,8 @@ async fn test_logout_success() {
         after
             .platform()
             .state()
-            .setting(USER_LOGIN_METHOD)
-            .unwrap()
-            .get()
+            .value::<USER_LOGIN_METHOD>()
+            .try_get()
             .await
             .unwrap()
             .is_none(),

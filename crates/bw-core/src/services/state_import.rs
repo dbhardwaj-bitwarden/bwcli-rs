@@ -92,9 +92,8 @@ pub async fn migrate(
     // `activeAccountId` decide instead could pair one account's tokens with
     // another's cryptographic state — a mix-up worse than not migrating.
     let known_user = state
-        .setting(USER_ID)
-        .context("no user_id setting")?
-        .get()
+        .value::<USER_ID>()
+        .try_get()
         .await
         .ok()
         .flatten()
@@ -110,9 +109,8 @@ pub async fn migrate(
     let email = match &legacy.email {
         Some(email) => Some(email.clone()),
         None => state
-            .setting(USER_EMAIL)
-            .context("no user_email setting")?
-            .get()
+            .value::<USER_EMAIL>()
+            .try_get()
             .await
             .ok()
             .flatten(),
@@ -121,9 +119,8 @@ pub async fn migrate(
     // Identity. `USER_ID` is load-bearing well beyond this module: unlocking
     // reads it back to set the client's user id, without which encryption fails.
     if state
-        .setting(USER_ID)
-        .context("no user_id setting")?
-        .get()
+        .value::<USER_ID>()
+        .try_get()
         .await
         .ok()
         .flatten()
@@ -134,17 +131,15 @@ pub async fn migrate(
             .parse()
             .map_err(|_| anyhow::anyhow!("'{}' is not a valid user id", legacy.user_id))?;
         state
-            .setting(USER_ID)
-            .context("no user_id setting")?
-            .update(user_id)
+            .value::<USER_ID>()
+            .set(user_id)
             .await
             .context("could not carry the user id over")?;
 
         if let Some(email) = &legacy.email {
             state
-                .setting(USER_EMAIL)
-                .context("no user_email setting")?
-                .update(email.clone())
+                .value::<USER_EMAIL>()
+                .set(email.clone())
                 .await
                 .context("could not carry the email over")?;
         }
@@ -155,18 +150,16 @@ pub async fn migrate(
     // there is nothing to carry and the client's own defaults are already right.
     if let Some(urls) = legacy.base_urls
         && state
-            .setting(BASE_URLS)
-            .context("no base_urls setting")?
-            .get()
+            .value::<BASE_URLS>()
+            .try_get()
             .await
             .ok()
             .flatten()
             .is_none()
     {
         state
-            .setting(BASE_URLS)
-            .context("no base_urls setting")?
-            .update(urls)
+            .value::<BASE_URLS>()
+            .set(urls)
             .await
             .context("could not carry the server URLs over")?;
         imported.base_urls = true;
@@ -177,18 +170,16 @@ pub async fn migrate(
     // as `bw sync` and no further.
     if let Some(private_key) = legacy.private_key
         && state
-            .setting(ACCOUNT_CRYPTO_STATE)
-            .context("no account_crypto_state setting")?
-            .get()
+            .value::<ACCOUNT_CRYPTO_STATE>()
+            .try_get()
             .await
             .ok()
             .flatten()
             .is_none()
     {
         state
-            .setting(ACCOUNT_CRYPTO_STATE)
-            .context("no account_crypto_state setting")?
-            .update(WrappedAccountCryptographicState::V1 { private_key })
+            .value::<ACCOUNT_CRYPTO_STATE>()
+            .set(WrappedAccountCryptographicState::V1 { private_key })
             .await
             .context("could not carry the account cryptographic state over")?;
         imported.crypto_state = true;

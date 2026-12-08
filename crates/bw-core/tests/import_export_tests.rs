@@ -85,6 +85,7 @@ fn base_cipher_view(name: &str, cipher_type: CipherType) -> CipherView {
         deleted_date: None,
         revision_date: ts,
         archived_date: None,
+        partial: false,
     }
 }
 
@@ -96,6 +97,7 @@ fn create_test_cipher_login(name: &str, folder_id: Option<FolderId>) -> CipherVi
             username: Some(format!("{}@example.com", name)),
             password: Some(format!("password-{}", name)),
             password_revision_date: None,
+            http_authentication_enabled: None,
             uris: Some(vec![LoginUriView {
                 uri: Some(format!("https://{}.com", name)),
                 r#match: None,
